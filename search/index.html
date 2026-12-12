@@ -1,4 +1,4 @@
-<!doctype html><html lang=en class=scroll-smooth data-default-appearance=light><head><meta charset=UTF-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Search &#183; Chuck</title><meta name=title content="Search &#183; Chuck"><meta name=description content="A powerful, lightweight theme for Hugo."><meta name=author content="Chuck"><link type=text/css rel=stylesheet href=/css/main.bundle.min.css><script type=text/javascript src=/js/appearance.min.js></script><script defer type=text/javascript src=/js/main.bundle.min.js></script></head><body><header class=header><nav class=site-header><a class=title href=https://xuchengpeng.cn/>Chuck</a><div class=menu><div id=menu-list class=main-menu><a href=/posts/>Posts</a><a href=/projects/>Projects</a><a href=/about/>About</a></div><button aria-label=Search onclick='window.location.href="/search/"'>
+<!doctype html><html lang=en class=scroll-smooth data-default-appearance=light><head><meta charset=UTF-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Search &#183; Chuck</title><meta name=title content="Search &#183; Chuck"><meta name=author content="Chuck"><link type=text/css rel=stylesheet href=/css/main.bundle.min.css><script type=text/javascript src=/js/appearance.min.js></script><script defer type=text/javascript src=/js/main.bundle.min.js></script></head><body><header class=header><nav class=site-header><a class=title href=https://xuchengpeng.cn/>Chuck</a><div class=menu><div id=menu-list class=main-menu><a href=/posts/>Posts</a><a href=/projects/>Projects</a><a href=/about/>About</a></div><button aria-label=Search onclick='window.location.href="/search/"'>
 <svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentcolor" d="M23.822 20.88l-6.353-6.354c.93-1.465 1.467-3.2 1.467-5.059.001-5.219-4.247-9.467-9.468-9.467S0 4.248.0 9.468c0 5.221 4.247 9.469 9.468 9.469 1.768.0 3.421-.487 4.839-1.333L20.703 24l3.119-3.12zM3.528 9.468c0-3.273 2.665-5.938 5.939-5.938 3.275.0 5.94 2.664 5.94 5.938.0 3.275-2.665 5.939-5.94 5.939-3.274.0-5.939-2.664-5.939-5.939z"/></svg>
 </button>
 <button id=appearance-switcher aria-label="Appearance Switcher">
@@ -6,117 +6,215 @@
 <svg id="sun" width="20" height="20" viewBox="0 0 512 512"><path fill="currentcolor" d="M256 159.1c-53.02.0-95.1 42.98-95.1 95.1s41.2 96.9 95.1 96.9 95.1-42.98 95.1-95.1S309 159.1 256 159.1zM509.3 347l-63.2-91.9 63.15-91.01c6.332-9.125 1.104-21.74-9.826-23.72l-109-19.7-19.7-109c-1.975-10.93-14.59-16.16-23.72-9.824L256 65.89 164.1 2.736c-9.125-6.332-21.74-1.107-23.72 9.824L121.6 121.6 12.56 141.3C1.633 143.2-3.596 155.9 2.736 164.1L65.89 256 2.74 347.01c-6.332 9.125-1.105 21.74 9.824 23.72l109 19.7 19.7 109c1.975 10.93 14.59 16.16 23.72 9.824L256 446.1l91.01 63.15c9.127 6.334 21.75 1.107 23.72-9.822l19.7-109 109-19.7C510.4 368.8 515.6 356.1 509.3 347zM256 383.1c-70.69.0-127.1-57.31-127.1-127.1.0-70.69 57.31-127.1 127.1-127.1S383.1 186.2 383.1 256c0 70.7-56.4 127.1-127.1 127.1z"/></svg>
 </button>
 <button id=menu-button aria-label=Menu>
-<svg width="20" height="20" viewBox="0 0 448 512"><path fill="currentcolor" d="M0 96C0 78.33 14.33 64 32 64H416c17.7.0 32 14.33 32 32 0 17.7-14.3 32-32 32H32C14.33 128 0 113.7.0 96zM0 256c0-17.7 14.33-32 32-32H416c17.7.0 32 14.3 32 32s-14.3 32-32 32H32c-17.67.0-32-14.3-32-32zM416 448H32c-17.67.0-32-14.3-32-32s14.33-32 32-32H416c17.7.0 32 14.3 32 32s-14.3 32-32 32z"/></svg></button></div></nav></header><main class=main><article class=article><div class=article-header><h1 class=article-title>Search</h1></div><div class=article-content><div class=content><section><div id=search-box><input id=search-input autofocus placeholder="Search site ..." aria-label=search type=search autocomplete=off maxlength=64><ul id=search-results aria-label="search results"></ul></div></section></div></div></article><script type=module>
-import Fuse from 'https://cdn.jsdelivr.net/npm/fuse.js@7.5.0/dist/fuse.min.mjs'
+<svg width="20" height="20" viewBox="0 0 448 512"><path fill="currentcolor" d="M0 96C0 78.33 14.33 64 32 64H416c17.7.0 32 14.33 32 32 0 17.7-14.3 32-32 32H32C14.33 128 0 113.7.0 96zM0 256c0-17.7 14.33-32 32-32H416c17.7.0 32 14.3 32 32s-14.3 32-32 32H32c-17.67.0-32-14.3-32-32zM416 448H32c-17.67.0-32-14.3-32-32s14.33-32 32-32H416c17.7.0 32 14.3 32 32s-14.3 32-32 32z"/></svg></button></div></nav></header><main class=main><article class=article><div class=article-header><h1 class=article-title>Search</h1></div><div class=article-content><div class=content><section><div class=search-ui><search-input><input autofocus placeholder=Search aria-label=search type=search autocomplete=off maxlength=64>
+</search-input><search-summary aria-live=polite hidden></search-summary><search-results aria-label="search results" hidden></search-results><search-keyboard-hints hidden><kbd>&uarr;&darr;</kbd> to navigate &#183; <kbd>&crarr;</kbd> to select &#183; <kbd>esc</kbd> to dismiss</search-keyboard-hints></div></section></div></div></article><script type=module>
+    var searchInput = document.querySelector("search-input input");
+    var searchResults = document.querySelector("search-results");
+    var searchSummary = document.querySelector("search-summary");
+    var searchHints = document.querySelector("search-keyboard-hints");
+    var links = [];          
+    var hasResults = false;  
+    var requestSeq = 0;      
+    var ready = false;       
 
-var fuse;
-var searchInput = document.getElementById("search-input");
-var searchResults = document.getElementById("search-results");
-var first = searchResults.firstChild;
-var last = searchResults.lastChild;
-var hasResults = false;
+    
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
+    
+    function escRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
 
-window.addEventListener("load", (_) => {
-  let xhr = new XMLHttpRequest();
-  xhr.onreadystatechange = function () {
-    if (xhr.readyState === 4) {
-      if (xhr.status === 200) {
-        let data = JSON.parse(xhr.responseText);
-        if (data) {
-          
-          let options = {
-            shouldSort: true,
-            location: 0,
-            threshold: 0.6,
-            distance: 100,
-            ignoreLocation: false,
-            keys: [
-              'title',
-              'summary',
-              'tags',
-              "categories"
-            ]
-          };
-          fuse = new Fuse(data, options); 
-        }
-      } else {
-        console.log(xhr.responseText);
+    
+    
+    function queryTerms(query) {
+      return query
+        .replace(/"/g, " ") 
+        .trim()
+        .split(/\s+/)
+        .filter((t) => t.length >= 2 || /[^\x00-\x7f]/.test(t))
+        .sort((a, b) => b.length - a.length); 
+    }
+
+    
+    
+    function highlight(safeText, query) {
+      const terms = queryTerms(query);
+      if (!terms.length || !safeText) return safeText;
+      const re = new RegExp(`(${terms.map(escRegex).join("|")})`, "gi");
+      return safeText.replace(re, "<mark>$1</mark>");
+    }
+
+    
+    
+    async function initSearch() {
+      try {
+        const { createSearch } = await import("/_search/client.min.1d68acd4bf5fb74eaf7d55760bbe3c6f0f97f56cca0ca338f104dcbdb64b99c9.js");
+        const client = createSearch();
+        await client.init();
+        ready = true;
+        if (searchInput.value) doSearch(); 
+        return client;
+      } catch (e) {
+        console.error("Failed to load search index:", e);
       }
     }
-  };
-  xhr.open('GET', "../index.json");
-  xhr.send();
-});
+    
+    var clientPromise = initSearch();
 
-
-searchInput.onkeyup = function (_) {
-  if (fuse && this.value) {
-    let results = fuse.search(this.value);
-    if (results.length !== 0) {
-      let resultSet = "";
-      for (let item in results) {
-        resultSet += `<li><a href="${results[item].item.permalink}" aria-label="${results[item].item.title}">
-          <h1>${results[item].item.title}</h1><p>${results[item].item.summary}</p></a></li>`
-      }
-      searchResults.innerHTML = resultSet;
-      hasResults = true;
-      first = searchResults.firstChild.firstElementChild;
-      last = searchResults.lastChild.firstElementChild;
-    } else {
+    
+    function clearResults() {
       searchResults.innerHTML = "";
+      searchResults.hidden = true;
+      searchSummary.textContent = "";
+      searchSummary.hidden = true;
+      searchHints.hidden = true;
       hasResults = false;
+      links = [];
     }
-  }
-};
 
-function clearSearch() {
-  hasResults = false;
-  searchResults.innerHTML = "";
-  searchInput.value = "";
-  searchInput.focus();
-}
+    
+    
+    function resultHeading(item) {
+      const pageTitle = item.pageCrumbs && item.pageCrumbs.length
+        ? item.pageCrumbs[item.pageCrumbs.length - 1]
+        : "";
+      const sectionPath = (item.localCrumbs || []).join(" \u203A ");
+      if (item.anchor && pageTitle && sectionPath) {
+        return `${pageTitle} \u203A ${sectionPath}`;
+      }
+      return item.title;
+    }
 
-searchInput.addEventListener("search", (_) => {
-  
-  clearSearch();
-});
+    
+    
+    function sectionLabel(item) {
+      return (item.localCrumbs && item.localCrumbs.length ? item.localCrumbs : [item.title]).join(" \u203A ");
+    }
 
-document.addEventListener("keydown", function (event) {
-  if (event.key == "Escape") {
-    clearSearch();
-  } else if (event.key == "ArrowDown") {
-    if (hasResults) {
-      event.preventDefault();
-      if (document.activeElement == searchInput) {
-        first.focus();
-      } else if (document.activeElement == last) {
-        last.focus();
+    
+    async function doSearch() {
+      const q = searchInput.value.trim();
+      if (!q) {
+        clearResults();
+        return;
+      }
+      const client = await clientPromise;
+      if (!ready) return; 
+      const seq = ++requestSeq;
+      
+      
+      
+      const { results } = await client.search(q, { limit: 50, groupByPage: true });
+      if (seq !== requestSeq) return; 
+      const totalHits = results.reduce((n, g) => n + g.hits.length, 0);
+      searchSummary.textContent = totalHits > 0
+        ? `${totalHits} ${totalHits === 1 ? "result" : "results"} for \u201C${q}\u201D`
+        : `No results for \u201C${q}\u201D`;
+      searchSummary.hidden = false;
+      if (results.length !== 0) {
+        searchResults.innerHTML = results.map((group) => {
+          const top = group.hits[0]; 
+          const heading = resultHeading(top);
+          const snippet = top.snippet ? `<p>${highlight(esc(top.snippet), q)}</p>` : "";
+          const sections = group.hits.slice(1).map((hit) => {
+            const label = sectionLabel(hit);
+            const snippet = hit.snippet ? `<p>${highlight(esc(hit.snippet), q)}</p>` : "";
+            return `<a class="result-section" href="${esc(hit.url)}" aria-label="${esc(label)}">
+              <h3>${highlight(esc(label), q)}</h3>${snippet}</a>`;
+          }).join("");
+          return `<div class="result-group">
+            <a class="result-main" href="${esc(top.url)}" aria-label="${esc(heading)}">
+              <h2>${highlight(esc(heading), q)}</h2>${snippet}</a>${sections}</div>`;
+        }).join("");
+        hasResults = true;
+        links = Array.from(searchResults.querySelectorAll("a"));
+        searchResults.hidden = false;
+        searchHints.hidden = false;
       } else {
-        document.activeElement.parentElement.nextSibling.firstElementChild.focus();
+        
+        searchResults.innerHTML = "";
+        searchResults.hidden = true;
+        hasResults = false;
+        links = [];
+        searchHints.hidden = true;
       }
     }
-  } else if (event.key == "ArrowUp") {
-    if (hasResults) {
-      event.preventDefault();
-      if (document.activeElement == searchInput) {
-        searchInput.focus();
-      } else if (document.activeElement == first) {
-        searchInput.focus();
-      } else {
-        document.activeElement.parentElement.previousSibling.firstElementChild.focus();
-      }
-    }
-  } else if (event.key == "Enter") {
-    if (hasResults) {
-      event.preventDefault();
-      if (document.activeElement == searchInput) {
-        first.focus();
-      } else {
-        document.activeElement.click();
-      }
-    }
-  }
-});
 
-</script></main><footer class=footer><div class=site-footer><div class=footer-menu><a href=/tags/>Tags</a><a href=/categories/>Categories</a></div><div class=footer-content><p>&copy; 2026 <a href=https://xuchengpeng.cn/>Chuck</a></p><p>Powered by <a href=https://gohugo.io/>Hugo</a></p></div></div><a href=#top class=top-link id=top-link><svg height="24" width="24" viewBox="0 -960 960 960" fill="currentcolor"><path d="M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80z"/></svg></a></footer></body></html>
+    
+    var debounceTimer;
+    function scheduleSearch() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(doSearch, 200);
+    }
+    searchInput.addEventListener("input", function (event) {
+      if (event.isComposing) {
+        return; 
+      }
+      scheduleSearch();
+    });
+    
+    
+    
+    searchInput.addEventListener("compositionend", scheduleSearch);
+
+    
+    function clearSearch() {
+      clearTimeout(debounceTimer);
+      clearResults();
+      searchInput.value = "";
+      searchInput.focus();
+    }
+
+    searchInput.addEventListener("search", function () {
+      
+      clearSearch();
+    });
+
+    
+    
+    
+    
+    document.addEventListener("keydown", function (event) {
+      if (event.isComposing) {
+        return; 
+      }
+      if (event.key == "Escape") {
+        clearSearch();
+        return;
+      }
+      if (!hasResults) return;
+      const active = document.activeElement;
+      const inResults = active && active.closest && active.closest("search-results") !== null;
+      const i = inResults ? links.indexOf(active) : -1;
+
+      if (event.key == "ArrowDown") {
+        event.preventDefault();
+        if (!inResults) {
+          links[0].focus();
+        } else {
+          links[(i + 1) % links.length].focus(); 
+        }
+      } else if (event.key == "ArrowUp") {
+        event.preventDefault();
+        if (!inResults || i <= 0) {
+          searchInput.focus(); 
+        } else {
+          links[i - 1].focus();
+        }
+      } else if (event.key == "Enter") {
+        if (active === searchInput) {
+          event.preventDefault();
+          links[0].focus();
+        }
+        
+      }
+    });
+  </script></main><footer class=footer><div class=site-footer><div class=footer-menu><a href=/tags/>Tags</a><a href=/categories/>Categories</a></div><div class=footer-content><p>&copy; 2026 <a href=https://xuchengpeng.cn/>Chuck</a></p><p>Powered by <a href=https://gohugo.io/>Hugo</a></p></div></div><a href=#top class=top-link id=top-link><svg height="24" width="24" viewBox="0 -960 960 960" fill="currentcolor"><path d="M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80z"/></svg></a></footer></body></html>
