@@ -1,4 +1,5 @@
 {{ define "main" }}
+{{/* Search page powered by Hugo's built-in client-side search (requires v0.172+ and [search] enable = true). */}}
 <article class="article">
   <div class="article-header">
     <h1 class="article-title">{{ .Title | emojify }}</h1>
@@ -6,129 +7,244 @@
   <div class="article-content">
     <div class="content">
       <section>
-        <div id="search-box">
-          <input id="search-input" autofocus placeholder="{{ .Params.placeholder | default (printf "%s ↵" .Title) }}"
-                 aria-label="search" type="search" autocomplete="off" maxlength="64">
-          <ul id="search-results" aria-label="search results"></ul>
+        <!-- search UI: custom elements as named slots, filled in by the script below -->
+        <div class="search-ui">
+          <!-- the query input -->
+          <search-input>
+            <input autofocus placeholder="{{ .Params.placeholder | default (printf "%s ↵" .Title) }}"
+                   aria-label="search" type="search" autocomplete="off" maxlength="64">
+          </search-input>
+          <!-- result count, announced to screen readers via aria-live -->
+          <search-summary aria-live="polite" hidden></search-summary>
+          <!-- result cards rendered by JS: one group per page (main card plus
+               indented sub-cards for the remaining matched sections), hidden
+               until first search -->
+          <search-results aria-label="search results" hidden></search-results>
+          <!-- key legend, shown only when results exist -->
+          <search-keyboard-hints hidden><kbd>&uarr;&darr;</kbd> to navigate &middot; <kbd>&crarr;</kbd> to select &middot; <kbd>esc</kbd> to dismiss</search-keyboard-hints>
         </div>
       </section>
     </div>
   </div>
 </article>
 
-<script type="module">
-import Fuse from 'https://cdn.jsdelivr.net/npm/fuse.js@7.5.0/dist/fuse.min.mjs'
+{{ with site.SearchClient }}
+  {{/* Publish the embedded search client module; minify and fingerprint outside of development. */}}
+  {{ $client := . }}
+  {{ if not hugo.IsDevelopment }}
+    {{ $client = $client | minify | fingerprint }}
+  {{ end }}
+  <script type="module">
+    var searchInput = document.querySelector("search-input input");
+    var searchResults = document.querySelector("search-results");
+    var searchSummary = document.querySelector("search-summary");
+    var searchHints = document.querySelector("search-keyboard-hints");
+    var links = [];          // all result links in DOM order, targets of keyboard navigation
+    var hasResults = false;  // whether result entries are currently rendered
+    var requestSeq = 0;      // monotonic sequence to discard out-of-order responses
+    var ready = false;       // set once the client and its index are loaded
 
-var fuse;
-var searchInput = document.getElementById("search-input");
-var searchResults = document.getElementById("search-results");
-var first = searchResults.firstChild;
-var last = searchResults.lastChild;
-var hasResults = false;
+    // escape user-derived strings for safe use in HTML text and attributes
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
-// load index
-window.addEventListener("load", (_) => {
-  let xhr = new XMLHttpRequest();
-  xhr.onreadystatechange = function () {
-    if (xhr.readyState === 4) {
-      if (xhr.status === 200) {
-        let data = JSON.parse(xhr.responseText);
-        if (data) {
-          // fuse.js options; check fuse.js website for details
-          let options = {
-            shouldSort: true,
-            location: 0,
-            threshold: 0.6,
-            distance: 100,
-            ignoreLocation: false,
-            keys: [
-              'title',
-              'summary',
-              'tags',
-              "categories"
-            ]
-          };
-          fuse = new Fuse(data, options); // build the index from the json file
-        }
-      } else {
-        console.log(xhr.responseText);
+    // escape regex metacharacters so query terms match literally
+    function escRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // extract query terms: drop phrase quotes, drop 1-char ASCII noise,
+    // keep single CJK chars (meaningful on their own), longest first
+    function queryTerms(query) {
+      return query
+        .replace(/"/g, " ") // phrase quotes are search syntax, not content
+        .trim()
+        .split(/\s+/)
+        .filter((t) => t.length >= 2 || /[^\x00-\x7f]/.test(t))
+        .sort((a, b) => b.length - a.length); // longest first so longer terms win the alternation
+    }
+
+    // wrap query terms with <mark> in already-escaped text;
+    // must be applied after esc() so term matching never corrupts the markup
+    function highlight(safeText, query) {
+      const terms = queryTerms(query);
+      if (!terms.length || !safeText) return safeText;
+      const re = new RegExp(`(${terms.map(escRegex).join("|")})`, "gi");
+      return safeText.replace(re, "<mark>$1</mark>");
+    }
+
+    // initialize the embedded search client (which loads its index)
+    // module scripts run after DOM parse, so start immediately
+    async function initSearch() {
+      try {
+        const { createSearch } = await import({{ $client.RelPermalink }});
+        const client = createSearch();
+        await client.init();
+        ready = true;
+        if (searchInput.value) doSearch(); // re-run search if user typed during load
+        return client;
+      } catch (e) {
+        console.error("Failed to load search index:", e);
       }
     }
-  };
-  xhr.open('GET', "../index.json");
-  xhr.send();
-});
+    // single-flight promise: every doSearch() awaits the same client
+    var clientPromise = initSearch();
 
-// execute search as each character is typed
-searchInput.onkeyup = function (_) {
-  if (fuse && this.value) {
-    let results = fuse.search(this.value);
-    if (results.length !== 0) {
-      let resultSet = "";
-      for (let item in results) {
-        resultSet += `<li><a href="${results[item].item.permalink}" aria-label="${results[item].item.title}">
-          <h1>${results[item].item.title}</h1><p>${results[item].item.summary}</p></a></li>`
-      }
-      searchResults.innerHTML = resultSet;
-      hasResults = true;
-      first = searchResults.firstChild.firstElementChild;
-      last = searchResults.lastChild.firstElementChild;
-    } else {
+    // reset result list, summary and hints to their hidden initial state
+    function clearResults() {
       searchResults.innerHTML = "";
+      searchResults.hidden = true;
+      searchSummary.textContent = "";
+      searchSummary.hidden = true;
+      searchHints.hidden = true;
       hasResults = false;
+      links = [];
     }
-  }
-};
 
-function clearSearch() {
-  hasResults = false;
-  searchResults.innerHTML = "";
-  searchInput.value = "";
-  searchInput.focus();
-}
+    // build the result heading: "page › section" for fragment records,
+    // plain page title otherwise (pageCrumbs = page path, localCrumbs = heading path)
+    function resultHeading(item) {
+      const pageTitle = item.pageCrumbs && item.pageCrumbs.length
+        ? item.pageCrumbs[item.pageCrumbs.length - 1]
+        : "";
+      const sectionPath = (item.localCrumbs || []).join(" \u203A ");
+      if (item.anchor && pageTitle && sectionPath) {
+        return `${pageTitle} \u203A ${sectionPath}`;
+      }
+      return item.title;
+    }
 
-searchInput.addEventListener("search", (_) => {
-  // clicked on x
-  clearSearch();
-});
+    // label for a matched-section sub-link: heading path only,
+    // the page title is already shown on the card
+    function sectionLabel(item) {
+      return (item.localCrumbs && item.localCrumbs.length ? item.localCrumbs : [item.title]).join(" \u203A ");
+    }
 
-document.addEventListener("keydown", function (event) {
-  if (event.key == "Escape") {
-    clearSearch();
-  } else if (event.key == "ArrowDown") {
-    if (hasResults) {
-      event.preventDefault();
-      if (document.activeElement == searchInput) {
-        first.focus();
-      } else if (document.activeElement == last) {
-        last.focus();
+    // run a query and render grouped results with the summary line
+    async function doSearch() {
+      const q = searchInput.value.trim();
+      if (!q) {
+        clearResults();
+        return;
+      }
+      const client = await clientPromise;
+      if (!ready) return; // index still loading or failed to load
+      const seq = ++requestSeq;
+      // groupByPage: one group per page; the best-matching record forms the
+      // main card, every remaining matched section follows as an indented
+      // sub-card with its own snippet (pagefind-style)
+      const { results } = await client.search(q, { limit: 50, groupByPage: true });
+      if (seq !== requestSeq) return; // a newer request has superseded this one
+      const totalHits = results.reduce((n, g) => n + g.hits.length, 0);
+      searchSummary.textContent = totalHits > 0
+        ? `${totalHits} ${totalHits === 1 ? "result" : "results"} for \u201C${q}\u201D`
+        : `No results for \u201C${q}\u201D`;
+      searchSummary.hidden = false;
+      if (results.length !== 0) {
+        searchResults.innerHTML = results.map((group) => {
+          const top = group.hits[0]; // best-matching record of this page
+          const heading = resultHeading(top);
+          const snippet = top.snippet ? `<p>${highlight(esc(top.snippet), q)}</p>` : "";
+          const sections = group.hits.slice(1).map((hit) => {
+            const label = sectionLabel(hit);
+            const snippet = hit.snippet ? `<p>${highlight(esc(hit.snippet), q)}</p>` : "";
+            return `<a class="result-section" href="${esc(hit.url)}" aria-label="${esc(label)}">
+              <h3>${highlight(esc(label), q)}</h3>${snippet}</a>`;
+          }).join("");
+          return `<div class="result-group">
+            <a class="result-main" href="${esc(top.url)}" aria-label="${esc(heading)}">
+              <h2>${highlight(esc(heading), q)}</h2>${snippet}</a>${sections}</div>`;
+        }).join("");
+        hasResults = true;
+        links = Array.from(searchResults.querySelectorAll("a"));
+        searchResults.hidden = false;
+        searchHints.hidden = false;
       } else {
-        document.activeElement.parentElement.nextSibling.firstElementChild.focus();
+        // keep the "no results" summary visible, hide the rest
+        searchResults.innerHTML = "";
+        searchResults.hidden = true;
+        hasResults = false;
+        links = [];
+        searchHints.hidden = true;
       }
     }
-  } else if (event.key == "ArrowUp") {
-    if (hasResults) {
-      event.preventDefault();
-      if (document.activeElement == searchInput) {
-        searchInput.focus();
-      } else if (document.activeElement == first) {
-        searchInput.focus();
-      } else {
-        document.activeElement.parentElement.previousSibling.firstElementChild.focus();
-      }
-    }
-  } else if (event.key == "Enter") {
-    if (hasResults) {
-      event.preventDefault();
-      if (document.activeElement == searchInput) {
-        first.focus();
-      } else {
-        document.activeElement.click();
-      }
-    }
-  }
-});
 
-</script>
+    // debounce search while typing (also covers paste via input event)
+    var debounceTimer;
+    function scheduleSearch() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(doSearch, 200);
+    }
+    searchInput.addEventListener("input", function (event) {
+      if (event.isComposing) {
+        return; // IME still composing; wait for composition to end
+      }
+      scheduleSearch();
+    });
+    // some browsers/IMEs don't fire a usable input event when a composition
+    // commits, so trigger the search here as well; the shared debounce
+    // timer keeps this from double-firing
+    searchInput.addEventListener("compositionend", scheduleSearch);
+
+    // full reset: cancel pending search, clear results and input
+    function clearSearch() {
+      clearTimeout(debounceTimer);
+      clearResults();
+      searchInput.value = "";
+      searchInput.focus();
+    }
+
+    searchInput.addEventListener("search", function () {
+      // clicked on x
+      clearSearch();
+    });
+
+    // keyboard navigation over the flat list of result links (card links and
+    // their section sub-links alike): ↑↓ move between input and results
+    // (wrapping), ↵ focuses the first result from the input, links follow
+    // natively, esc clears everything
+    document.addEventListener("keydown", function (event) {
+      if (event.isComposing) {
+        return; // don't hijack IME keys (e.g. esc cancels composition)
+      }
+      if (event.key == "Escape") {
+        clearSearch();
+        return;
+      }
+      if (!hasResults) return;
+      const active = document.activeElement;
+      const inResults = active && active.closest && active.closest("search-results") !== null;
+      const i = inResults ? links.indexOf(active) : -1;
+
+      if (event.key == "ArrowDown") {
+        event.preventDefault();
+        if (!inResults) {
+          links[0].focus();
+        } else {
+          links[(i + 1) % links.length].focus(); // wrap back to the first result
+        }
+      } else if (event.key == "ArrowUp") {
+        event.preventDefault();
+        if (!inResults || i <= 0) {
+          searchInput.focus(); // stop at the input
+        } else {
+          links[i - 1].focus();
+        }
+      } else if (event.key == "Enter") {
+        if (active === searchInput) {
+          event.preventDefault();
+          links[0].focus();
+        }
+        // focused links handle Enter natively
+      }
+    });
+  </script>
+{{ end }}
 
 {{ end }}

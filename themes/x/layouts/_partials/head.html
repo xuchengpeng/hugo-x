@@ -8,7 +8,7 @@
     <title>{{ .Title | emojify }} &middot; {{ .Site.Title | emojify }}</title>
     <meta name="title" content="{{ .Title | emojify }} &middot; {{ .Site.Title | emojify }}">
   {{ end }}
-  {{ with .Params.Description | default .Site.Params.description }}
+  {{ with .Description }}
     <meta name="description" content="{{ . }}">
   {{ end }}
   {{ with .Params.Tags | default .Site.Params.keywords }}

@@ -18,4 +18,12 @@ buildFuture = false
   category = "categories"
 
 [outputs]
-  home = ["HTML", "RSS", "JSON"]
+  home = ["HTML", "RSS"]
+
+[search]
+  enable = true
+  fragments = true
+
+  [[search.includes]]
+    kind = "page"
+    path = "/posts/**"

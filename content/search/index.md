@@ -1,5 +1,5 @@
 ---
 title: "Search"
-placeholder: Search site ...
+placeholder: Search
 layout: "search"
 ---

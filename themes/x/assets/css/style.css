@@ -403,6 +403,10 @@ pre {
   color: rgba(var(--link), 0.5);
   margin-inline-start: 0.3em;
   user-select: none;
+
+  &::after {
+    content: "#";
+  }
 }
 
 .article :is(h1:hover, h2:hover, h3:hover, h4:hover, h5:hover, h6:hover) .anchor {
@@ -906,57 +910,181 @@ pre {
   overflow: auto hidden;
 }
 
-#search-box input {
+/* ---------------------------------------------------------------------------
+   Search UI (search page)
+   The markup uses custom elements (<search-input>, <search-results>, ...) that
+   the search script fills in. All rules are prefixed with .search-ui:
+   custom elements have no default styling (inline), and the class prefix
+   keeps specificity above the generic .article rules (e.g. .article h2).
+   --------------------------------------------------------------------------- */
+
+/* vertical stack: input, summary, results and hints spaced by the gap */
+.search-ui {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+/* custom elements default to inline display; make the blocks block-level */
+.search-ui search-input,
+.search-ui search-summary,
+.search-ui search-keyboard-hints {
+  display: block;
+}
+
+/* the explicit display rules above would override the hidden attribute;
+   JS toggles [hidden] to show/hide summary, results and hints */
+.search-ui search-summary[hidden],
+.search-ui search-results[hidden],
+.search-ui search-keyboard-hints[hidden] {
+  display: none;
+}
+
+/* the query input: 1px border at rest */
+.search-ui search-input input {
   padding: 0.2em 0.6em;
   width: 100%;
   color: rgb(var(--primary));
   background: 0 0;
   font: inherit;
-  border: 2px solid rgb(var(--border));
+  border: 1px solid rgb(var(--border));
   border-radius: var(--radius);
+  /* suppress the browser's default focus ring; focus is shown via border + shadow */
+  outline: 0;
 
   &:focus {
     background: 0 0;
-    border-color: rgb(var(--secondary));
+    border-color: rgb(var(--link));
+    /* 1px shadow ring + 1px border reads as a 2px border without layout shift */
+    box-shadow: 0 0 0 1px rgb(var(--link));
   }
 }
 
-#search-results {
-  margin: 0.6em 0;
-  padding: 0;
-  width: 100%;
-}
-
-#search-results li {
-  list-style: none;
-  margin: 0.6em 0;
-  padding: 0;
-}
-
-#search-results a {
+/* result list: groups (main card + sub-cards) spaced by the gap */
+.search-ui search-results {
   display: flex;
   flex-direction: column;
-  background: rgb(var(--code-bg));
-  border: 0;
+  gap: 0.6em;
+}
+
+/* one group per page: the main card with its sub-cards directly below;
+   all cards share the same 0.6em spacing */
+.search-ui search-results .result-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+/* main card: best-matching record of a page; transparent at rest, filled
+   and outlined when hovered or focused */
+.search-ui search-results .result-main {
+  display: flex;
+  flex-direction: column;
+  background: 0 0;
+  border: 1px solid rgb(var(--border));
   border-radius: var(--radius);
   outline: 0;
   padding: 0.6em;
 
-  &:focus, &:hover {
-    background: rgba(var(--link), 0.25);
+  &:hover, &:focus {
+    background: rgb(var(--code-bg));
+    border-color: rgb(var(--link));
+    /* 1px shadow ring + 1px border reads as a 2px border without layout shift */
+    box-shadow: 0 0 0 1px rgb(var(--link));
   }
 
-  & h1 {
+  /* card title: must override .article h2 (font-size, large margins) */
+  & h2 {
     font-size: 1.2em;
     font-weight: bold;
     margin: 0;
     color: rgb(var(--primary));
   }
 
+  /* snippet: clamped to two lines; may not contain the query term because
+     the precomputed index snippets are not query-aware */
   & p {
     font-size: 0.875em;
-    font-style: italic;
     margin: 0;
-    color: rgb(var(--secondary));
+    color: rgb(var(--content));
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
+/* remaining matched sections of the same page: small cards, slightly
+   indented under the main entry (pagefind-style sub-results) */
+.search-ui search-results .result-section {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.875em;
+  margin-inline-start: 1em; /* indent below the main entry */
+  background: 0 0;
+  border: 1px solid rgb(var(--border));
+  border-radius: var(--radius);
+  outline: 0;
+  padding: 0.4em;
+
+  /* sub-entry title: must override .article h3 (font-size, margins); a
+     leading # marks it as a section anchor within the page */
+  & h3 {
+    font-size: 1em;
+    font-weight: bold;
+    margin: 0;
+    color: rgb(var(--primary));
+
+    &::before {
+      content: "#\00a0";
+      color: rgb(var(--secondary));
+    }
+  }
+
+  /* snippet: clamped to two lines; may not contain the query term because
+     the precomputed index snippets are not query-aware */
+  & p {
+    font-size: 0.875em;
+    margin: 0;
+    color: rgb(var(--content));
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* same selection treatment as the main card: filled and outlined */
+  &:hover, &:focus {
+    background: rgb(var(--code-bg));
+    border-color: rgb(var(--link));
+    box-shadow: 0 0 0 1px rgb(var(--link));
+  }
+}
+
+/* keyword highlight: foreground color only, no background */
+.search-ui search-results mark {
+  background: 0 0;
+  color: rgb(var(--link));
+}
+
+/* result count line, e.g. 3 results for "hugo" */
+.search-ui search-summary {
+  font-size: 0.875em;
+  color: rgb(var(--secondary));
+}
+
+/* key legend below the results; <kbd> renders the keys as small key caps */
+.search-ui search-keyboard-hints {
+  font-size: 0.875em;
+  text-align: center;
+  color: rgb(var(--secondary));
+
+  & kbd {
+    background: rgb(var(--code-bg));
+    border: 1px solid rgb(var(--border));
+    border-radius: var(--radius);
+    padding: 0 0.3em;
   }
 }

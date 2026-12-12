@@ -18,7 +18,15 @@ buildFuture = false
   category = "categories"
 
 [outputs]
-  home = ["HTML", "RSS", "JSON"]
+  home = ["HTML", "RSS"]
+
+[search]
+  enable = true
+  fragments = true
+
+  [[search.includes]]
+    kind = "page"
+    path = "/posts/**"
 
 [related]
   includeNewer = false
@@ -48,4 +56,4 @@ buildFuture = false
 [module]
 [module.hugoVersion]
   extended = true
-  min = "0.158.0"
+  min = "0.172.0"
