@@ -1,0 +1,38 @@
+themes/x/assets/css/style.css
+  s_f0e8fb73b0fcff::t_173a340eb91d0e 915-916,921-923
+  s_f0e8fb73b0fcff::t_c673ceb776c6d1 994-996,1011-1013,1032-1046,1048-1049,1055
+  s_f0e8fb73b0fcff::t_fa8355594d60ea 917-920
+  s_f0e8fb73b0fcff::t_1d79cc79de6147 969-980
+  s_f0e8fb73b0fcff::t_e228b9183a16b2 936
+  s_f0e8fb73b0fcff::t_c3260fc3b10827 986
+themes/x/layouts/search.html
+  s_f0e8fb73b0fcff::t_089f97b2706348 126-132
+  s_f0e8fb73b0fcff::t_fa039ae5f8bf0e 5-6,15-20,22-25,29-39
+  s_f0e8fb73b0fcff::t_1fa4615b049051 2-4
+  s_f0e8fb73b0fcff::t_660389d6c7a61f 13-14
+  s_f0e8fb73b0fcff::t_dc777391eb4afd 21
+  s_f0e8fb73b0fcff::t_384fd1e59b54ad 254-258
+  s_f0e8fb73b0fcff::t_a2365b0887a3bf 161,164,166-170
+  s_f0e8fb73b0fcff::t_868c1857a9b658 163,165
+  s_f0e8fb73b0fcff::t_bdebffa9fdafcc 159-160
+  s_f0e8fb73b0fcff::t_aa4e650fe673b5 26-28
+  s_f0e8fb73b0fcff::t_c7d396d7452909 146-147
+  s_f0e8fb73b0fcff::t_3b990a55cea8b1 40-47,49-57,59-62,68-70,72-77,79-94,96-105,107-118,120-124,134-145,148-158,162,171-183,185-200,202-208,210-213,215-230,232-253
+  s_f0e8fb73b0fcff::t_3a1378ffe44dc1 64-67,71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "898ad19622fde598f2e5a442fdb7b223ace0f036",
+  "prompts": {},
+  "sessions": {
+    "s_f0e8fb73b0fcff": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d9bf8791cffeaXCdoNl8SyWiZ1",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
