@@ -912,10 +912,15 @@ pre {
 
 /* ---------------------------------------------------------------------------
    Search UI (search page)
-   The markup uses custom elements (<search-input>, <search-results>, ...) that
-   the search script fills in. All rules are prefixed with .search-ui:
-   custom elements have no default styling (inline), and the class prefix
-   keeps specificity above the generic .article rules (e.g. .article h2).
+   The markup uses custom elements (<search-input>, <search-results>, ...) as
+   named slots that the search script fills in. Results render as
+   pagefind-style cards in a semantic ul/li list: the outer list holds one
+   .result-group per page, which contains the best-matching record as the
+   main card (.result-main) followed by the remaining matched sections as
+   smaller indented sub-cards (.result-section).
+   All rules are prefixed with .search-ui: custom elements have no default
+   styling (inline), and the class prefix keeps specificity above the
+   generic .article rules (e.g. .article h2).
    --------------------------------------------------------------------------- */
 
 /* vertical stack: input, summary, results and hints spaced by the gap */
@@ -928,6 +933,7 @@ pre {
 /* custom elements default to inline display; make the blocks block-level */
 .search-ui search-input,
 .search-ui search-summary,
+.search-ui search-results,
 .search-ui search-keyboard-hints {
   display: block;
 }
@@ -960,14 +966,24 @@ pre {
   }
 }
 
-/* result list: groups (main card + sub-cards) spaced by the gap */
-.search-ui search-results {
+/* semantic list markup (ul/li) so screen readers announce the results as
+   lists; reset the .article default list styling (bullets, indents, margins) */
+.search-ui search-results :is(ul, li) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* the lists are vertical stacks: the outer list holds the page groups, the
+   nested list inside a group holds its section sub-cards; all spacing
+   between cards comes from the 0.6em gap */
+.search-ui search-results ul {
   display: flex;
   flex-direction: column;
   gap: 0.6em;
 }
 
-/* one group per page: the main card with its sub-cards directly below;
+/* one group per page (li): the main card with its sub-cards directly below;
    all cards share the same 0.6em spacing */
 .search-ui search-results .result-group {
   display: flex;
@@ -975,16 +991,15 @@ pre {
   gap: 0.6em;
 }
 
-/* main card: best-matching record of a page; transparent at rest, filled
-   and outlined when hovered or focused */
-.search-ui search-results .result-main {
+/* shared card chrome for the main card and the section sub-cards:
+   transparent at rest, filled and outlined when hovered or focused */
+.search-ui search-results :is(.result-main, .result-section) {
   display: flex;
   flex-direction: column;
   background: 0 0;
   border: 1px solid rgb(var(--border));
   border-radius: var(--radius);
   outline: 0;
-  padding: 0.6em;
 
   &:hover, &:focus {
     background: rgb(var(--code-bg));
@@ -993,9 +1008,9 @@ pre {
     box-shadow: 0 0 0 1px rgb(var(--link));
   }
 
-  /* card title: must override .article h2 (font-size, large margins) */
-  & h2 {
-    font-size: 1.2em;
+  /* card titles: must override .article h2/h3 (font-size, margins);
+     font-size is set per card type below */
+  & :is(h2, h3) {
     font-weight: bold;
     margin: 0;
     color: rgb(var(--primary));
@@ -1004,7 +1019,6 @@ pre {
   /* snippet: clamped to two lines; may not contain the query term because
      the precomputed index snippets are not query-aware */
   & p {
-    font-size: 0.875em;
     margin: 0;
     color: rgb(var(--content));
     display: -webkit-box;
@@ -1015,51 +1029,38 @@ pre {
   }
 }
 
-/* remaining matched sections of the same page: small cards, slightly
-   indented under the main entry (pagefind-style sub-results) */
+/* main card: best-matching record of a page, rendered at full size */
+.search-ui search-results .result-main {
+  padding: 0.6em;
+
+  & h2 {
+    font-size: 1.2em;
+  }
+
+  & p {
+    font-size: 0.875em;
+  }
+}
+
+/* section sub-cards: remaining matched sections of the same page, smaller
+   and indented below the main card (pagefind-style sub-results) */
 .search-ui search-results .result-section {
-  display: flex;
-  flex-direction: column;
-  font-size: 0.875em;
-  margin-inline-start: 1em; /* indent below the main entry */
-  background: 0 0;
-  border: 1px solid rgb(var(--border));
-  border-radius: var(--radius);
-  outline: 0;
+  font-size: 0.875em; /* scales the whole sub-card, title and snippet alike */
+  margin-inline-start: 1em; /* indent below the main card */
   padding: 0.4em;
 
-  /* sub-entry title: must override .article h3 (font-size, margins); a
-     leading # marks it as a section anchor within the page */
   & h3 {
     font-size: 1em;
-    font-weight: bold;
-    margin: 0;
-    color: rgb(var(--primary));
 
+    /* leading # marks the entry as a section anchor within the page */
     &::before {
       content: "#\00a0";
       color: rgb(var(--secondary));
     }
   }
 
-  /* snippet: clamped to two lines; may not contain the query term because
-     the precomputed index snippets are not query-aware */
   & p {
     font-size: 0.875em;
-    margin: 0;
-    color: rgb(var(--content));
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-  }
-
-  /* same selection treatment as the main card: filled and outlined */
-  &:hover, &:focus {
-    background: rgb(var(--code-bg));
-    border-color: rgb(var(--link));
-    box-shadow: 0 0 0 1px rgb(var(--link));
   }
 }
 
